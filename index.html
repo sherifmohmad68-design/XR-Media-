@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XR Media | إدارة الطلبات</title>
+
+<style>
+:root {
+  --dark: #101827;
+  --blue: #547cff;
+  --bg: #f4f6fb;
+  --text: #172033;
+  --muted: #68758c;
+  --line: #e4e9f2;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Tahoma, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+.hidden { display: none !important; }
+.container { max-width: 1050px; margin: auto; padding: 20px; }
+header {
+  display: flex; align-items: center;
+  justify-content: space-between; gap: 12px;
+  margin-bottom: 25px;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo {
+  background: var(--dark); color: white;
+  font-size: 25px; font-weight: 900;
+  padding: 12px; border-radius: 14px;
+}
+.brand small { display: block; color: var(--muted); margin-top: 4px; }
+.panel, .card {
+  background: white; border: 1px solid var(--line);
+  border-radius: 18px; padding: 22px;
+  box-shadow: 0 8px 28px #1b2b4b08;
+}
+.login { max-width: 440px; margin: 6vh auto; }
+label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 7px; }
+input, select, textarea {
+  width: 100%; border: 1px solid var(--line);
+  border-radius: 10px; padding: 12px; background: white;
+}
+textarea { min-height: 85px; resize: vertical; }
+.primary, .secondary {
+  border: 0; border-radius: 11px; padding: 12px 16px;
+}
+.primary { background: var(--blue); color: white; font-weight: bold; }
+.secondary { background: #edf1f8; color: #34405a; }
+.full { width: 100%; margin-top: 18px; }
+.muted { color: var(--muted); font-size: 13px; line-height: 1.7; }
+.layout { display: grid; grid-template-columns: 220px 1fr; gap: 18px; }
+.sidebar { background: var(--dark); color: white; border-radius: 18px; padding: 18px; }
+.sidebar button {
+  display: block; width: 100%; text-align: right;
+  margin-top: 8px; background: transparent;
+  color: #d9e2f6; border: 0; border-radius: 10px; padding: 12px;
+}
+.sidebar button.active { background: #263653; color: white; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin: 16px 0; }
+.stat { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.stat strong { display: block; font-size: 25px; margin-top: 8px; }
+.order { border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-top: 12px; }
+.badge { font-size: 12px; border-radius: 30px; padding: 6px 10px; background: #eef2ff; color: #405dd0; }
+.badge.done { background: #e8f8ef; color: #16834a; }
+.badge.review { background: #fff4df; color: #966300; }
+.progress { height: 7px; background: #edf0f6; border-radius: 8px; margin: 14px 0; }
+.progress span { display: block; height: 100%; background: var(--blue); border-radius: 8px; }
+.order-actions { display: flex; gap: 8px; margin-top: 12px; }
+.order-actions select { max-width: 190px; }
+footer { text-align: center; color: var(--muted); font-size: 12px; margin: 25px 0; }
+@media(max-width:700px) {
+  .container { padding: 13px; }
+  .layout { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .panel, .card { padding: 16px; }
+}
+</style>
+</head>
+
+<body>
+<main class="container">
+
+<header>
+  <div class="brand">
+    <div class="logo">XR</div>
+    <div>
+      <b>XR Media</b>
+      <small>بوابة العملاء وإدارة الطلبات</small>
+    </div>
+  </div>
+  <button id="logout" class="secondary hidden" onclick="logout()">خروج</button>
+</header>
+
+<section id="login" class="panel login">
+  <h2>أهلاً بيك في XR Media</h2>
+  <p class="muted">سجّل الدخول لمتابعة الطلبات أو إدارة مشروعات الشركة.</p>
+
+  <label>نوع الحساب - للمعاينة فقط</label>
+  <select id="role">
+    <option value="client">حساب عميل</option>
+    <option value="admin">حساب إدارة</option>
+  </select>
+
+  <label>رقم الموبايل أو البريد الإلكتروني</label>
+  <input id="identity" placeholder="اكتب رقم الموبايل أو الإيميل">
+
+  <label>كلمة المرور</label>
+  <input id="password" type="password" placeholder="كلمة المرور">
+
+  <button class="primary full" onclick="login()">دخول للمعاينة</button>
+  <p class="muted">نسخة تجريبية: أي بيانات تسمح بالدخول. لا تستخدم بياناتك الحقيقية.</p>
+</section>
+
+<section id="app" class="hidden">
+  <div class="layout">
+    <aside class="sidebar">
+      <b>لوحة XR Media</b>
+      <button class="active" onclick="showPage('orders',this)">الطلبات</button>
+      <button id="addTab" onclick="showPage('new',this)">إضافة طلب</button>
+      <button onclick="showPage('account',this)">الحساب</button>
+    </aside>
+
+    <div>
+      <div class="row">
+        <div>
+          <h2 id="heading">طلباتك</h2>
+          <p class="muted" id="subheading">تابع حالة طلباتك ومواعيد التسليم.</p>
+        </div>
+        <span class="badge" id="roleBadge">حساب عميل</span>
+      </div>
+
+      <div id="ordersPage">
+        <div class="stats">
+          <div class="stat"><span class="muted">إجمالي الطلبات</span><strong id="total">0</strong></div>
+          <div class="stat"><span class="muted">قيد التنفيذ</span><strong id="active">0</strong></div>
+          <div class="stat"><span class="muted">تم التسليم</span><strong id="done">0</strong></div>
+        </div>
+        <div id="orders"></div>
+      </div>
+
+      <div id="newPage" class="card hidden">
+        <h3>إضافة طلب جديد</h3>
+        <label>اسم الخدمة</label>
+        <input id="newName" placeholder="مثال: تصميم هوية بصرية">
+        <label>تفاصيل الطلب</label>
+        <textarea id="newDetails" placeholder="اكتب تفاصيل الخدمة المطلوبة"></textarea>
+        <label>موعد التسليم</label>
+        <input id="newDate" type="date">
+        <button class="primary full" onclick="addOrder()">حفظ الطلب التجريبي</button>
+      </div>
+
+      <div id="accountPage" class="card hidden">
+        <h3>الحساب</h3>
+        <p id="accountInfo"></p>
+        <p class="muted">في النسخة الحقيقية، الحساب هيكون مربوط ببيانات دخول موثقة.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>XR Media · نسخة معاينة غير متصلة بقاعدة بيانات</footer>
+</main>
+
+<script>
+let currentRole = "client";
+let orders = [
+  {
+    id: "XR-001",
+    name: "تصميم هوية بصرية",
+    detail: "تطوير الهوية البصرية للعلامة التجارية",
+    status: "قيد التنفيذ",
+    progress: 55,
+    date: "2026-12-09"
+  },
+  {
+    id: "XR-002",
+    name: "تصميم منشورات سوشيال ميديا",
+    detail: "باقة تصميمات شهرية",
+    status: "تم التسليم",
+    progress: 100,
+    date: "2026-11-28"
+  }
+];
+
+function login() {
+  currentRole = document.getElementById("role").value;
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  document.getElementById("logout").classList.remove("hidden");
+
+  document.getElementById("roleBadge").textContent =
+    currentRole === "admin" ? "حساب الإدارة" : "حساب عميل";
+
+  document.getElementById("addTab").classList.toggle("hidden", currentRole !== "admin");
+  document.getElementById("accountInfo").textContent =
+    "نوع الحساب: " + (currentRole === "admin" ? "الإدارة" : "عميل");
+
+  renderOrders();
+}
+
+function logout() {
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
+  document.getElementById("logout").classList.add("hidden");
+}
+
+function renderOrders() {
+  document.getElementById("total").textContent = orders.length;
+  document.getElementById("active").textContent = orders.filter(o => o.progress < 100).length;
+  document.getElementById("done").textContent = orders.filter(o => o.progress === 100).length;
+
+  document.getElementById("orders").innerHTML = orders.map(o => `
+    <article class="order">
+      <div class="row">
+        <b>${escapeHTML(o.name)}</b>
+        <span class="badge ${o.progress === 100 ? "done" : o.progress >= 75 ? "review" : ""}">
+          ${escapeHTML(o.status)}
+        </span>
+      </div>
+      <p class="muted">${escapeHTML(o.detail)}</p>
+      <div class="progress"><span style="width:${o.progress}%"></span></div>
+      <div class="row muted">
+        <span>${o.id} · اكتمال ${o.progress}%</span>
+        <span>التسليم: ${escapeHTML(o.date || "لم يحدد")}</span>
+      </div>
+      ${currentRole === "admin" ? `
+        <div class="order-actions">
+          <select onchange="updateStatus('${o.id}',this.value)">
+            <option ${o.status === "طلب جديد" ? "selected" : ""}>طلب جديد</option>
+            <option ${o.status === "قيد التنفيذ" ? "selected" : ""}>قيد التنفيذ</option>
+            <option ${o.status === "مراجعة العميل" ? "selected" : ""}>مراجعة العميل</option>
+            <option ${o.status === "تم التسليم" ? "selected" : ""}>تم التسليم</option>
+          </select>
+        </div>` : ""}
+    </article>
+  `).join("");
+}
+
+function addOrder() {
+  const name = document.getElementById("newName").value.trim();
+  if (!name) {
+    alert("اكتب اسم الخدمة أولاً");
+    return;
+  }
+
+  orders.unshift({
+    id: "XR-" + String(Date.now()).slice(-5),
+    name,
+    detail: document.getElementById("newDetails").value.trim() || "طلب تجريبي",
+    status: "طلب جديد",
+    progress: 10,
+    date: document.getElementById("newDate").value || "لم يحدد"
+  });
+
+  document.getElementById("newName").value = "";
+  document.getElementById("newDetails").value = "";
+  document.getElementById("newDate").value = "";
+
+  renderOrders();
+  showPage("orders", document.querySelector(".sidebar button"));
+}
+
+function updateStatus(id, status) {
+  const order = orders.find(o => o.id === id);
+  if (!order) return;
+  order.status = status;
+  order.progress = {
+    "طلب جديد": 10,
+    "قيد التنفيذ": 55,
+    "مراجعة العميل": 85,
+    "تم التسليم": 100
+  }[status];
+  renderOrders();
+}
+
+function showPage(page, button) {
+  ["orders", "new", "account"].forEach(p => {
+    document.getElementById(p + "Page").classList.toggle("hidden", p !== page);
+  });
+
+  document.querySelectorAll(".sidebar button").forEach(b => b.classList.remove("active"));
+  if (button) button.classList.add("active");
+
+  document.getElementById("heading").textContent =
+    page === "orders" ? "الطلبات" : page === "new" ? "إضافة طلب" : "الحساب";
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+</script>
+</body>
+</html>
